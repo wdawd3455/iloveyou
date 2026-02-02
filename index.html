@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>For Mishri 💗</title>
+
+<style>
+:root{
+  --pink:#ffdbe6;
+  --pink2:#fff4f8;
+  --accent:#ff5f95;
+}
+
+body{
+  margin:0;
+  font-family:system-ui;
+  background:linear-gradient(180deg,var(--pink),var(--pink2));
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* card */
+.card{
+  width:100%;
+  max-width:520px;
+  height:100vh;
+  background:white;
+  padding:22px;
+  box-sizing:border-box;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+}
+
+#text{
+  flex:1;
+  font-size:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:pre-wrap;
+}
+
+.btn{
+  width:100%;
+  padding:18px;
+  margin:8px 0;
+  border:none;
+  border-radius:18px;
+  font-size:20px;
+  background:var(--accent);
+  color:white;
+}
+
+.secondary{
+  background:#ffe3ec;
+  color:#444;
+}
+
+/* ===== GAME ===== */
+#game{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+}
+
+canvas{
+  background:#fff0f5;
+  border-radius:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2 style="color:#ff5f95;">For Mishri 💗</h2>
+
+<div id="text"></div>
+<div id="choices"></div>
+
+<div id="game">
+  <canvas id="canvas" width="320" height="420"></canvas>
+  <button class="btn secondary" onclick="exitGame()">Back</button>
+</div>
+
+</div>
+
+<script>
+const textEl=document.getElementById("text");
+const choiceEl=document.getElementById("choices");
+const gameDiv=document.getElementById("game");
+
+const speed=45;
+
+/* =====================
+   LOVE TEXT PART
+===================== */
+
+const lines=[
+"I made this only for you.",
+"Being near you feels peaceful.",
+"You make my day lighter.",
+"I love your smile.",
+"I feel lucky you're in my life.",
+"You calm me down instantly.",
+"You feel like home.",
+"I admire your kindness.",
+"You’re genuinely beautiful.",
+"Life feels softer with you.",
+"I like how safe I feel with you.",
+"You make everything better.",
+"I love your voice.",
+"I love your presence.",
+"I love how you exist.",
+"I thank God for you sometimes.",
+"You feel special in a way I can't explain.",
+"You make my heart warm.",
+"I adore you deeply.",
+"I feel proud to be with you.",
+"I just really like you, Mishri.",
+"Your smile stays in my mind all day.",
+"I feel peaceful when I talk to you.",
+"I trust you a lot.",
+"You’re my favorite person.",
+"You make life sweeter.",
+"I love everything about you.",
+"You feel like a blessing.",
+"I admire your soul.",
+"I love how gentle you are.",
+"You make me happier than you know.",
+"You’re rare.",
+"You’re precious to me.",
+"I just like being with you."
+];
+
+function rand(n){return [...lines].sort(()=>0.5-Math.random()).slice(0,n);}
+
+function type(msg,cb){
+  textEl.innerHTML="";
+  let i=0;
+  const t=setInterval(()=>{
+    textEl.innerHTML+=msg[i];
+    i++;
+    if(i>=msg.length){clearInterval(t);cb&&cb();}
+  },speed);
+}
+
+function clear(){choiceEl.innerHTML="";}
+
+function btn(txt,fn,cls="btn"){
+  const b=document.createElement("button");
+  b.className=cls;
+  b.innerText=txt;
+  b.onclick=fn;
+  choiceEl.appendChild(b);
+}
+
+function start(){
+  gameDiv.style.display="none";
+  textEl.style.display="flex";
+  choiceEl.style.display="block";
+
+  const set=rand(4);
+  let i=0;
+
+  function next(){
+    if(i>=set.length){menu();return;}
+    type(set[i],()=>{
+      clear();
+      btn("continue",()=>{i++;next();});
+    });
+  }
+  next();
+}
+
+function menu(){
+  type("Stay with me for a moment…",()=>{
+    clear();
+    btn("play love birds 🐦💗",startGame);
+    btn("play again",start,"secondary");
+  });
+}
+
+/* =====================
+   EASY LOVE BIRDS GAME
+===================== */
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+let y=200;
+let velocity=0;
+let hearts=[];
+let score=0;
+let running=false;
+
+function startGame(){
+  textEl.style.display="none";
+  choiceEl.style.display="none";
+  gameDiv.style.display="flex";
+
+  y=200;
+  velocity=0;
+  score=0;
+  hearts=[];
+  running=true;
+
+  spawnHeart();
+  loop();
+}
+
+function exitGame(){
+  running=false;
+  start();
+}
+
+canvas.addEventListener("click",()=>velocity=-4);
+
+/* slow heart spawn */
+function spawnHeart(){
+  hearts.push({
+    x:320,
+    y:80+Math.random()*260
+  });
+}
+
+/* very easy physics */
+function loop(){
+  if(!running) return;
+
+  ctx.clearRect(0,0,320,420);
+
+  velocity+=0.25; /* gentle gravity */
+  y+=velocity;
+
+  /* birds */
+  ctx.font="30px Arial";
+  ctx.fillText("🐦",60,y);
+  ctx.fillText("🐦",90,y);
+
+  /* hearts */
+  hearts.forEach(h=>{
+    h.x-=1.5; /* slow speed */
+
+    ctx.font="22px Arial";
+    ctx.fillText("💗",h.x,h.y);
+
+    /* collect */
+    if(h.x<95 && h.x>50 && Math.abs(h.y-y)<25){
+      score++;
+      h.collected=true;
+    }
+  });
+
+  hearts=hearts.filter(h=>!h.collected && h.x>-20);
+
+  if(Math.random()<0.015) spawnHeart();
+
+  /* score */
+  ctx.fillStyle="#ff5f95";
+  ctx.font="18px Arial";
+  ctx.fillText("Score: "+score,10,20);
+
+  /* soft boundaries (no death) */
+  if(y<20) y=20;
+  if(y>390) y=390;
+
+  requestAnimationFrame(loop);
+}
+
+start();
+</script>
+
+</body>
+</html>
